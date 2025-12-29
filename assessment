@@ -1,0 +1,67 @@
+from functools import reduce
+import json
+import csv
+from itertools import groupby
+
+
+staff_list = [
+    {"emp_id": 1, "emp_name": "harathi", "department": "IT", "pay": 62000},
+    {"emp_id": 2, "emp_name": "varsha", "department": "HR", "pay": 45000},
+    {"emp_id": 3, "emp_name": "Kashish", "department": "IT", "pay": 71000},
+    {"emp_id": 4, "emp_name": "yashu", "department": "Finance", "pay": 50000},
+    {"emp_id": 5, "emp_name": "bhargavi", "department": "HR", "pay": 55000},
+]
+
+
+filtered_staff = list(filter(lambda record: record["pay"] > 50000, staff_list))
+
+
+pay_values = list(map(lambda rec: rec["pay"], staff_list))
+
+
+overall_pay_total = reduce(lambda x, y: x + y, pay_values)
+
+
+it_team_members = [rec["emp_name"] for rec in staff_list if rec["department"] == "IT"]
+
+
+payroll_mapping = {rec["emp_name"]: rec["pay"] for rec in staff_list}
+
+
+matrix_pay_data = [[rec["emp_name"], rec["pay"]] for rec in staff_list]
+
+
+sorted_staff = sorted(staff_list, key=lambda rec: rec["department"])
+
+
+dept_groups = {}
+for dept, grp in groupby(sorted_staff, key=lambda rec: rec["department"]):
+    dept_groups[dept] = list(grp)
+
+processed_pipeline = sorted(
+    map(lambda rec: rec["emp_name"],
+        filter(lambda rec: rec["pay"] >= 50000, staff_list))
+)
+
+
+with open("staff.txt", "w") as file:
+    for rec in staff_list:
+        file.write(f"{rec['emp_id']} {rec['emp_name']} {rec['department']} {rec['pay']}\n")
+
+
+with open("staff.json", "w") as file:
+    json.dump(staff_list, file, indent=4)
+
+
+with open("staff.csv", "w", newline="") as file:
+    writer = csv.DictWriter(file, fieldnames=["emp_id", "emp_name", "department", "pay"])
+    writer.writeheader()
+    writer.writerows(staff_list)
+
+
+print("Filtered High-Pay Staff:", filtered_staff)
+print("Total Salary Budget:", overall_pay_total)
+print("IT Team Members:", it_team_members)
+print("Payroll Mapping:", payroll_mapping)
+print("Department Groups:", dept_groups)
+print("Pipeline Names:", processed_pipeline)
